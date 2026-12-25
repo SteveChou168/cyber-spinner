@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyber Spinner 官方網站｜放置養成陀螺遊戲</title>
+<meta name="description" content="撥動陀螺，衝過紅線，別讓工坊安靜下來。Cyber Spinner 是一款放置養成陀螺遊戲，Android 版準備中。">
+<meta name="theme-color" content="#0b0a09">
+<script>
+/* Set the page language before the first paint, so only that language's font files are fetched. */
+(function () {
+  try {
+    var m = /[?&]lang=(zh|en|ja)(&|$)/.exec(location.search);
+    var l = m ? m[1] : localStorage.getItem('cs-lang');
+    if (!/^(zh|en|ja)$/.test(l || '')) {
+      var n = (navigator.language || 'zh').toLowerCase();
+      l = n.indexOf('zh') === 0 ? 'zh' : n.indexOf('ja') === 0 ? 'ja' : 'en';
+    }
+    document.documentElement.lang = { zh: 'zh-Hant', en: 'en', ja: 'ja' }[l];
+  } catch (e) { /* keep the default */ }
+})();
+</script>
+<link rel="canonical" href="https://stevechou168.github.io/cyber-spinner/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cyber Spinner">
+<meta property="og:url" content="https://stevechou168.github.io/cyber-spinner/">
+<meta property="og:title" content="Cyber Spinner｜放置養成陀螺遊戲">
+<meta property="og:description" content="撥動陀螺，衝過紅線，別讓工坊安靜下來。">
+<meta property="og:image" content="https://stevechou168.github.io/cyber-spinner/assets/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-900.woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#story" data-i18n="skip">跳到內容</a>
+
+<header class="top" id="top">
+  <a class="top__mark" href="#hero">CYBER SPINNER</a>
+  <button class="top__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" data-i18n="menu">選單</button>
+  <nav class="top__nav" id="nav" data-i18n-attr="aria-label:nav.label" aria-label="頁面區塊">
+    <a href="#story" data-i18n="nav.story">日誌</a>
+    <a href="#machines" data-i18n="nav.machines">陀螺架</a>
+    <a href="#bosses" data-i18n="nav.bosses">對決</a>
+    <a href="#play" data-i18n="nav.play">玩法</a>
+    <a href="#news" data-i18n="nav.news">消息</a>
+    <a href="#spec" data-i18n="nav.spec">規格</a>
+  </nav>
+  <div class="sound sound--top">
+    <button class="sound__toggle" data-sound="toggle" type="button" aria-pressed="false"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i></span><span data-sound="label">開聲音</span></button>
+    <button class="sound__next" data-sound="next" type="button" data-i18n="sound.next" hidden>換一首</button>
+  </div>
+  <div class="top__lang" role="group" aria-label="Language">
+    <button type="button" data-lang="zh" lang="zh-Hant" aria-pressed="true">繁中</button>
+    <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="hero__bg" id="hero-bg" aria-hidden="true"></div>
+
+    <div class="hero__copy">
+      <h1 class="hero__mark"><span>CYBER</span><span>SPINNER</span></h1>
+      <p class="hero__catch" data-i18n="hero.catch">別讓它安靜下來。</p>
+      <p class="hero__sub" data-i18n="hero.sub">工坊現在是你的了。先撥這顆試試：滑動加速，按住煞車。貼著紅線走，別住在上面。</p>
+      <div class="hero__status">
+        <span class="pill" id="hero-status" data-i18n="hero.status">Android 版準備中</span>
+        <a class="playlink" data-play data-i18n="play.get" hidden>在 Google Play 下載</a>
+        <a class="textlink" href="#story" data-i18n="hero.read">讀梅林的日誌</a>
+      </div>
+    </div>
+
+    <div class="rig" id="rig">
+      <div class="rig__stage" id="rig-stage" role="img" data-i18n-attr="aria-label:rig.label" aria-label="可以撥動的齒輪陀螺。滑動加速，按住煞車。">
+        <div class="rig__glow" id="rig-glow"></div>
+        <div class="rig__glow rig__glow--hot" id="rig-glow-hot"></div>
+        <div class="rig__shadow"></div>
+        <div class="rig__rotor" id="rig-rotor"></div>
+        <svg class="rig__gauge" id="rig-gauge" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        <div class="rig__boom" id="rig-boom"></div>
+        <div class="rig__hint" id="rig-hint" data-i18n="rig.hint">撥它</div>
+      </div>
+      <div class="readout" aria-live="off">
+        <div class="readout__rpm" id="rig-rpm"><span class="readout__lead">0000</span></div>
+        <div class="readout__unit">RPM</div>
+        <div class="readout__line">
+          <span class="readout__state" id="rig-state" data-i18n="rig.idle">靜止</span>
+          <span class="readout__peak"><span data-i18n="rig.peak">最高</span> <b id="rig-peak">0</b></span>
+        </div>
+        <div class="heat" aria-hidden="true"><i id="rig-heat"></i></div>
+        <div class="rig__keys">
+          <button class="keybtn" id="rig-flick" type="button" data-i18n="rig.flick">撥一下</button>
+          <button class="keybtn" id="rig-brake" type="button" data-i18n="rig.brake">煞車</button>
+          <div class="sound sound--rig"><button class="sound__toggle" data-sound="toggle" type="button" aria-pressed="false"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i></span><span data-sound="label">開聲音</span></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <noscript><p class="nojs">這個頁面需要開啟 JavaScript 才能顯示完整內容。 This page needs JavaScript to show its full content.</p></noscript>
+
+  <section class="band story" id="story">
+    <div class="head">
+      <h2 data-i18n="story.title">梅林的工坊日誌</h2>
+      <p data-i18n="story.lede"></p>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <p class="story__more" data-i18n="story.more"></p>
+  </section>
+
+  <section class="band machines" id="machines">
+    <div class="machines__bg" id="machines-bg" aria-hidden="true"></div>
+    <div class="head">
+      <h2 data-i18n="machines.title">陀螺架</h2>
+      <p id="machines-lede"></p>
+      <blockquote class="quote" id="machines-quote"></blockquote>
+    </div>
+    <div class="viewer" id="viewer"></div>
+    <div class="shelf" id="shelf" role="group"></div>
+  </section>
+
+  <section class="band bosses" id="bosses">
+    <div class="bosses__bg" id="bosses-bg" aria-hidden="true"></div>
+    <div class="head">
+      <h2 data-i18n="bosses.title">扭力對決</h2>
+      <p data-i18n="bosses.lede"></p>
+    </div>
+    <div class="zones" id="zones" role="tablist"></div>
+    <div class="zonepanel" id="zonepanel" role="tabpanel" tabindex="0"></div>
+  </section>
+
+  <section class="band play" id="play">
+    <div class="head">
+      <h2 data-i18n="play.title">怎麼玩</h2>
+      <p data-i18n="play.lede"></p>
+    </div>
+    <div class="rail" id="rail"></div>
+    <p class="play__note" data-i18n="play.shots"></p>
+  </section>
+
+  <section class="band news" id="news">
+    <div class="head"><h2 data-i18n="news.title">消息</h2></div>
+    <ol class="newslist" id="newslist"></ol>
+  </section>
+
+  <section class="band" id="spec">
+    <div class="head"><h2 data-i18n="spec.title">規格</h2></div>
+    <dl class="spec" id="speclist"></dl>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__mark">CYBER SPINNER</div>
+    <p class="foot__quiet" data-i18n="foot.quiet">輪子還在轉。</p>
+    <p class="foot__go" id="foot-go" hidden><a class="playlink" data-play data-i18n="play.get" hidden>在 Google Play 下載</a><a class="textlink" id="foot-follow" data-i18n="foot.follow" hidden>追蹤 YouTube 頻道</a></p>
+    <nav class="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-i18n="more.title">我們的其他遊戲</h2>
+      <ul id="morelist"></ul>
+      <a class="textlink" href="https://stevechou168.github.io/" data-i18n="more.studio">永動創意工作室：看全部作品</a>
+    </nav>
+    <p data-i18n="foot.fonts"></p>
+    <p data-i18n="foot.copy">© 2026 Cyber Spinner</p>
+  </div>
+</footer>
+
+<div class="sound sound--dock">
+    <button class="sound__toggle" data-sound="toggle" type="button" aria-pressed="false"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i></span><span data-sound="label">開聲音</span></button>
+    <button class="sound__next" data-sound="next" type="button" data-i18n="sound.next" hidden>換一首</button>
+</div>
+
+<script src="data/game-data.js"></script>
+<script src="data/copy.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

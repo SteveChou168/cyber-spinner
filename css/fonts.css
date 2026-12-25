@@ -1,0 +1,103 @@
+@font-face {
+  font-family: 'CS Sans TC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-tc-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans TC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-tc-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans TC';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-tc-900.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans JP';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-jp-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans JP';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-jp-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans JP';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-jp-900.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans Latin';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans Latin';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-latin-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'CS Sans Latin';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../assets/fonts/cs-sans-latin-900.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/orbitron-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/orbitron-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../assets/fonts/orbitron-900.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Share Tech Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/share-tech-mono-400.woff2') format('woff2');
+}
