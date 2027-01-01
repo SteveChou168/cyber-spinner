@@ -1,4 +1,4 @@
-/* Cyber Spinner official site: the spinner that lights the workshop, the music, and the picture switches. */
+/* Cyber Spinner official site: the spinner that lights the workshop, its sound, and the button it leads to. */
 (function () {
   'use strict';
   var CS = window.CS, doc = document, UP = CS.root + 'assets/';
@@ -8,8 +8,8 @@
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function picture(name, done) { var im = new Image(); im.onload = function () { done(im); }; im.src = UP + name; return im; }
 
-  /* ---------- sound: off until asked for, and nothing is fetched before that ---------- */
-  var sound = { on: false, song: 0, el: null, ctx: null, buf: {}, rotor: null, gain: null };
+  /* ---------- sound: starts with the first flick, unless it has been switched off ---------- */
+  var sound = { on: false, quiet: false, song: 0, el: null, ctx: null, buf: {}, rotor: null, gain: null };
   function paintSound() {
     $('sound').setAttribute('aria-pressed', String(sound.on));
     $('next').hidden = !sound.on;
@@ -69,7 +69,13 @@
     sound.rotor.playbackRate.setTargetAtTime(0.55 + 1.05 * k, now, 0.06);
     sound.gain.gain.setTargetAtTime(rig.seen && rpm > 60 ? 0.1 + 0.55 * k : 0, now, 0.08);
   }
-  $('sound').addEventListener('click', function () { setSound(!sound.on); });
+  try { sound.quiet = localStorage.getItem('cs-quiet') === '1'; } catch (err) { /* no storage */ }
+  $('sound').addEventListener('click', function () {
+    setSound(!sound.on); sound.quiet = !sound.on;
+    try { localStorage.setItem('cs-quiet', sound.quiet ? '1' : '0'); } catch (err) { /* no storage */ }
+  });
+  /* Called when a finger or the mouse lets go: browsers allow sound from there on. */
+  function wakeSound() { if (!sound.on && !sound.quiet && $('trailer').paused) setSound(true); }
   $('next').addEventListener('click', nextSong);
   doc.addEventListener('visibilitychange', function () {
     if (!sound.on) return;
@@ -81,11 +87,11 @@
   /* The picture never turns faster than this, in rad/s: it repeats every 120 degrees, and much faster it would seem
      to stutter. Past here speed is told by the blur and the streaks. */
   var EYE_W = 19;
-  /* Turning, in radians, after which the spinner takes its next form. */
-  var GROW = [320, 1000];
-  var rig = { a: 0, w: 0, dir: 1, turned: 0, form: 0, lit: 0, floor: 0, haul: 0, seen: true, running: false, last: 0, down: false, pa: 0, pt: 0, due: 0, text: '', over: false, px: 0 };
+  /* Turning, in radians, after which the page says that the rest is in the game. */
+  var ENOUGH = 190;
+  var rig = { a: 0, w: 0, dir: 1, turned: 0, told: false, lit: 0, floor: 0, seen: true, running: false, last: 0, down: false, pa: 0, pt: 0, due: 0, text: '', over: false, px: 0 };
   var box = $('rig'), rotor = $('rotor'), panel = $('panel'), lit = $('hall-lit');
-  var forms = [null, null, null], layers = null, arcs = [];
+  var layers = null, arcs = [];
 
   function buildDial() {
     var svg = $('dial'), NS = 'http://www.w3.org/2000/svg', R = 196;
@@ -141,33 +147,28 @@
     });
     return out;
   }
-  function buildForm(n, done) {
-    if (forms[n]) { if (done) done(); return; }
+  function build() {
     var px = rig.px, got = {};
     function ready() {
-      if (!got.base || !got.spin || forms[n]) return;
+      if (!got.base || !got.spin) return;
       var disc = blank(px); disc.getContext('2d').drawImage(got.spin, 0, 0, px, px);
-      forms[n] = { disc: disc, soft: smear(got.base, px, 0.42), crisp: smear(got.base, px, 0), cool: streaks(px, '28,200,238', '214,250,255'), hot: streaks(px, '255,106,34', '255,232,170') };
-      if (done) done();
+      layers = { disc: disc, soft: smear(got.base, px, 0.42), crisp: smear(got.base, px, 0), cool: streaks(px, '28,200,238', '214,250,255'), hot: streaks(px, '255,106,34', '255,232,170') };
+      rotor.textContent = '';
+      ['disc', 'soft', 'crisp', 'cool', 'hot'].forEach(function (k) { rotor.appendChild(layers[k]); });
+      draw();
     }
-    picture('gear/mk' + (n + 1) + (px > 600 ? '' : '_m') + '.webp', function (im) { got.base = im; ready(); });
-    picture('gear/mk' + (n + 1) + '_spin.webp', function (im) { got.spin = im; ready(); });
+    picture('gear/mk1' + (px > 600 ? '' : '_m') + '.webp', function (im) { got.base = im; ready(); });
+    picture('gear/mk1_spin.webp', function (im) { got.spin = im; ready(); });
   }
-  function wear(n) {
-    layers = forms[n]; rig.form = n;
-    rotor.textContent = '';
-    ['disc', 'soft', 'crisp', 'cool', 'hot'].forEach(function (k) { rotor.appendChild(layers[k]); });
-    $('mark').textContent = 'Mk ' + 'III'.slice(0, n + 1);
-    draw();
-  }
-  function grow() {
-    var n = rig.form + 1;
-    if (n > 2 || rig.turned < GROW[n - 1] || !forms[n]) return;
-    wear(n);
-    $('flash').classList.remove('is-on'); void $('flash').offsetWidth; $('flash').classList.add('is-on');
-    CS.hit('boom', 0.5);
-    burst(14);
-    if (n < 2) buildForm(n + 1);
+  /* A taste, then the way to the rest of it. */
+  function tell() {
+    if (rig.told || rig.turned < ENOUGH) return;
+    rig.told = true;
+    var tag = $('tag');
+    tag.children[0].textContent = CS.grow[0]; tag.children[1].textContent = CS.grow[1];
+    tag.classList.add('is-new'); $('ask').classList.add('is-hot');
+    $('flash').classList.add('is-on');
+    CS.hit('boom', 0.5); burst(14);
   }
 
   function draw() {
@@ -215,8 +216,6 @@
     if (loot.length > 46) return;
     var a = Math.random() * Math.PI * 2, size = clamp(mid.w * 0.045, 34, 58) * (0.8 + Math.random() * 0.5), v = 240 + Math.random() * 300;
     loot.push({ k: KINDS[Math.floor(Math.random() * KINDS.length)], x: mid.x + Math.cos(a) * (mid.r + size * 0.6), y: mid.y + Math.sin(a) * (mid.r + size * 0.6), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, t: 0, r: Math.random() * 6, s: (Math.random() - 0.5) * 7, size: size });
-    rig.haul++;
-    $('haul-n').textContent = rig.haul;
   }
   function burst(n) { if (!still) while (n--) toss(); }
   function drawLoot(dt) {
@@ -247,7 +246,7 @@
       rig.due += dt * (1 + 9 * rpm / MAX_RPM);
       while (rig.due > 1) { rig.due--; toss(); }
     }
-    grow();
+    tell();
     /* The workshop lights up with the speed, and stays half lit once it has been woken. */
     var want = Math.max(rig.floor, clamp(rpm / 7000, 0, 1));
     rig.lit += (want - rig.lit) * (1 - Math.exp(-3.2 * dt));
@@ -267,7 +266,6 @@
     $('call').hidden = true; $('rpm').hidden = false;
     KINDS.forEach(function (k) { if (!art[k]) art[k] = picture('loot/' + k + '.webp', function () {}); });
     lit.src = lit.currentSrc || lit.src;
-    buildForm(1);
   }
   function push(dw) { first(); rig.w = clamp(rig.w + dw, -MAX_W, MAX_W); wake(); }
 
@@ -294,12 +292,13 @@
   function up(e) {
     if (!rig.down) return;
     rig.down = false;
+    if (e.type === 'pointerup') wakeSound();
     /* A tap is a flick too. */
     if (e.type === 'pointerup' && rig.gave < 0.12 && performance.now() - rig.t0 < 260) push(rig.dir * 11);
   }
   box.addEventListener('pointerup', up);
   box.addEventListener('pointercancel', up);
-  panel.addEventListener('click', function () { push(rig.dir * 12); });
+  panel.addEventListener('click', function () { wakeSound(); push(rig.dir * 12); });
 
   function size() {
     rig.px = Math.round(clamp(rotor.offsetWidth * Math.min(window.devicePixelRatio || 1, 2), 240, 900));
@@ -308,7 +307,7 @@
   buildDial();
   box.classList.add('is-still');
   size();
-  buildForm(0, function () { wear(0); });
+  build();
   window.addEventListener('resize', size);
   if (doc.fonts) doc.fonts.ready.then(measure);
   new IntersectionObserver(function (seen) {
@@ -336,50 +335,13 @@
   }, { threshold: 0.35 });
   all('[data-clip]').forEach(function (v) { if (still) v.controls = true; else clips.observe(v); });
 
-  /* ---------- the night of the blackout ---------- */
-  var story = $('story'), scenes = all('.scene'), marks = all('.story__ticks i'), at = -1;
-  function turnPage() {
-    var b = story.getBoundingClientRect(), way = b.height - window.innerHeight;
-    var n = clamp(Math.floor(-b.top / way * scenes.length), 0, scenes.length - 1);
-    if (n === at) return;
-    at = n;
-    scenes.forEach(function (s, i) { s.classList.toggle('is-on', i === n); });
-    marks.forEach(function (m, i) { m.classList.toggle('is-on', i <= n); });
-  }
-  turnPage();
-  window.addEventListener('scroll', turnPage, { passive: true });
-
-  /* ---------- bosses ---------- */
-  var foe = $('foe'), zone = 'rust';
-  function press(group, chosen) { group.forEach(function (b) { b.setAttribute('aria-pressed', String(b === chosen)); }); }
-  function showFoe() {
-    var want = zone;
-    picture('boss/' + zone + '.webp', function (im) {
-      if (want !== zone) return;
-      /* The first boss has a face and a name here; the others are for the game to show. */
-      var name = zone === 'rust' ? CS.boss : CS.unknown;
-      var pic = $('foe-art');
-      foe.setAttribute('data-zone', zone);
-      $('foe-bg').style.backgroundImage = 'url(' + UP + 'boss/' + zone + '_bg.webp)';
-      pic.src = im.src; pic.alt = name;
-      $('foe-zone').textContent = CS.zones[zone]; $('foe-title').textContent = name;
-      pic.classList.remove('is-in'); void pic.offsetWidth; pic.classList.add('is-in');
-    });
-  }
-  var zones = all('.zone');
-  zones.forEach(function (b) { b.addEventListener('click', function () { zone = b.getAttribute('data-zone'); press(zones, b); showFoe(); }); });
-
-  /* ---------- finishes ---------- */
-  var finishes = all('.finish'), dress = $('dress');
-  finishes.forEach(function (b) {
-    b.addEventListener('click', function () {
-      press(finishes, b);
-      picture('gear/' + b.getAttribute('data-finish') + '.webp', function (im) {
-        dress.src = im.src; dress.alt = b.textContent;
-        dress.classList.remove('is-in'); void dress.offsetWidth; dress.classList.add('is-in');
-      });
-    });
+  /* ---------- a phone keeps the button in reach whenever no other one is on the screen ---------- */
+  var bar = $('bar'), shown = new Set();
+  var asks = new IntersectionObserver(function (seen) {
+    seen.forEach(function (s) { shown[s.isIntersecting ? 'add' : 'delete'](s.target); });
+    bar.classList.toggle('is-up', !shown.size); bar.inert = shown.size > 0;
   });
+  all('.cta').forEach(function (b) { asks.observe(b); });
 
   /* ---------- menus close when the page is used ---------- */
   doc.addEventListener('click', function (e) {
